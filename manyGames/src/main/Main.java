@@ -1,12 +1,12 @@
 package main;
 
-import ui.LoginFrame;
+import ui.UserFrame;
 
 import javax.swing.SwingUtilities;
 
 public class Main {
 
 	public static void main(String[] args) {
-		SwingUtilities.invokeLater(LoginFrame::new);
+		SwingUtilities.invokeLater(() -> new UserFrame());
 	}
 }

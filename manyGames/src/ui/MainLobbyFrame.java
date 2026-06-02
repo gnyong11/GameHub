@@ -1,14 +1,16 @@
 package ui;
 
 import game.blackjack.BlackjackGame;
-import game.minesweeper.MinesweeperGame;
 import game.omok.Omok;
 import game.reaction.ReactionGame;
 import user.User;
+import user.UserManager;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 public class MainLobbyFrame extends JFrame {
     private static final Color BACKGROUND = new Color(85, 116, 148);
@@ -17,7 +19,9 @@ public class MainLobbyFrame extends JFrame {
     private static final Font TITLE_FONT = new Font("Malgun Gothic", Font.BOLD, 24);
     private static final Font BOLD_FONT = new Font("Malgun Gothic", Font.BOLD, 16);
 
-    private final User user;
+    private User user;
+    private JTextArea records;
+    private final UserManager userManager = new UserManager();
 
     public MainLobbyFrame(User user) {
         this.user = user;
@@ -30,6 +34,7 @@ public class MainLobbyFrame extends JFrame {
 
         add(createMainPanel(), BorderLayout.CENTER);
         add(createStatusBar(), BorderLayout.SOUTH);
+        startRecordRefreshTimer();
         setVisible(true);
     }
 
@@ -64,12 +69,7 @@ public class MainLobbyFrame extends JFrame {
         welcomeLabel.setFont(TITLE_FONT);
         panel.add(welcomeLabel, BorderLayout.NORTH);
 
-        JTextArea records = new JTextArea(
-                "오목 : 1승 0패 (1 W, 0 L)\n\n" +
-                "지뢰찾기 : 최고 기록 45초 / 성공 1회\n\n" +
-                "블랙잭 : 1승 0무 0패 (1 W, 0 D, 0 L)\n\n" +
-                "반응속도 : 최고 기록 235ms"
-        );
+        records = new JTextArea(getRecordText());
         records.setEditable(false);
         records.setFont(BOLD_FONT);
         records.setBackground(Color.WHITE);
@@ -87,13 +87,30 @@ public class MainLobbyFrame extends JFrame {
 
     private JPanel createGamePanel() {
         JPanel panel = createBoxPanel("Game Selection");
-        panel.setLayout(new GridLayout(2, 2, 14, 14));
+        panel.setLayout(new GridLayout(2, 1, 0, 16));
+        JPanel omokPanel = new JPanel(new BorderLayout());
+        JPanel omokMode = new JPanel();
+        
+        omokPanel.setBackground(Color.WHITE);
+        omokMode.setBackground(Color.WHITE);
+        
+        
+        JLabel omokTitle = new JLabel("<html><center><b>" + "오목" + "</b><br>" + "Omok" + "<br><br>" + "15x15보드, 턴제 대전" + "</center></html>", SwingConstants.CENTER);
+        omokTitle.setFont(BOLD_FONT);
+        omokPanel.add(omokTitle, BorderLayout.CENTER); 
 
-        panel.add(createGameButton("오목", "Omok (1:1/AI)", "15x15 보드, 턴제 대전", () -> new Omok().start()));
-        panel.add(createGameButton("지뢰찾기", "Minesweeper", "난이도 선택, 랜덤 배치", () -> new MinesweeperGame().start()));
-        panel.add(createGameButton("블랙잭", "Blackjack", "카드 덱, 딜러 대결", () -> new BlackjackGame().start()));
-        panel.add(createGameButton("반응속도 테스트", "Reaction Test", "클릭 시간 측정", () -> new ReactionGame().start()));
-
+        omokPanel.add(omokMode, BorderLayout.SOUTH);
+        omokMode.add(createGameButton2("PVP", () -> openGame(new Omok(user))));
+        omokMode.add(createGameButton2("AI", () -> JOptionPane.showMessageDialog(this, "AI 모드는 아직 준비 중입니다.")));
+        
+        JPanel bottomPanel = new JPanel(new GridLayout(1, 2, 16, 0));
+        bottomPanel.setOpaque(false);
+        bottomPanel.add(createGameButton("블랙잭", "Blackjack", "카드 덱, 딜러 대결", () -> openGame(new BlackjackGame(user))));
+        bottomPanel.add(createGameButton("반응속도 테스트", "Reaction Test", "클릭 시간 측정", () -> openGame(new ReactionGame(user))));
+        
+        panel.add(omokPanel);
+        panel.add(bottomPanel);
+        
         return panel;
     }
 
@@ -107,7 +124,7 @@ public class MainLobbyFrame extends JFrame {
         ));
         return panel;
     }
-
+    
     private JButton createGameButton(String title, String subtitle, String description, Runnable action) {
         JButton button = new JButton("<html><center><b>" + title + "</b><br>" + subtitle + "<br><br>" + description + "</center></html>");
         button.setFont(BOLD_FONT);
@@ -115,6 +132,54 @@ public class MainLobbyFrame extends JFrame {
         button.setFocusPainted(false);
         button.addActionListener(e -> action.run());
         return button;
+    }
+    
+    private JButton createGameButton2(String title ,Runnable action) {
+        JButton button = new JButton("<html><center><b>" + title);
+        button.setFont(BOLD_FONT);
+        button.setBackground(CARD);
+        button.setFocusPainted(false);
+        button.addActionListener(e -> action.run());
+        return button;
+    }
+
+    private String getRecordText() {
+        return "오목 : " + user.getOmokWin() + "승 " + user.getOmokLose() + "패\n\n" +
+                "블랙잭 : " + user.getBlackjackWin() + "승 " + user.getBlackjackDraw() + "무 " + user.getBlackjackLose() + "패\n\n" +
+                "반응속도 : " + user.getReactionBestText();
+    }
+
+    private void refreshRecords() {
+        reloadUserRecord();
+        if (records != null) {
+            records.setText(getRecordText());
+        }
+    }
+
+    private void reloadUserRecord() {
+        User savedUser = userManager.findByLogin(user.getId(), user.getPassword());
+        if (savedUser != null) {
+            user = savedUser;
+        }
+    }
+
+    private void startRecordRefreshTimer() {
+        Timer timer = new Timer(30000, e -> refreshRecords());
+        timer.start();
+    }
+
+    private void openGame(JFrame gameFrame) {
+        gameFrame.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+                refreshRecords();
+            }
+
+            @Override
+            public void windowClosing(WindowEvent e) {
+                refreshRecords();
+            }
+        });
     }
 
     private JButton createButton(String text, Runnable action) {
@@ -135,6 +200,6 @@ public class MainLobbyFrame extends JFrame {
 
     private void logout() {
         dispose();
-        new LoginFrame();
+        new UserFrame();
     }
 }

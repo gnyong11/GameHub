@@ -1,27 +1,26 @@
 package game.omok;
 
-import game.Game;
 import javax.swing.*;
+
+import user.User;
+
 import java.awt.*;
 import java.awt.event.*;
 
-public class Omok implements Game {
+public class Omok extends JFrame{
 	
-	JFrame jf = new JFrame();
 	
-	@Override
-    public void start() {
-        JOptionPane.showMessageDialog(null,"오목 게임 화면은 여기서 시작됩니다.");
-    }
-	
-    public Omok() {
-        jf.setTitle("오목 게임");
-        jf.setSize(650, 720);
-        jf.setLocationRelativeTo(null);
+	public Omok() {
+	    this(null);
+	}
 
-        jf.add(new BoardPanel());
+    public Omok(User user) {
+        setTitle("오목 게임");
+        setSize(650, 720);
+        setLocationRelativeTo(null);
+        setVisible(true);
 
-        jf.setVisible(true);
+        add(new BoardPanel());
     }
 
     public static void main(String[] args) {

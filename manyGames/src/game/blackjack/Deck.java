@@ -5,36 +5,44 @@ import java.util.Collections;
 import java.util.List;
 
 public class Deck {
-    private final List<Card> cards = new ArrayList<>();
+
+    private List<Card> cards;
 
     public Deck() {
-        String[] suits = {"스페이드", "하트", "다이아", "클로버"};
-        String[] ranks = {"A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"};
+        cards = new ArrayList<>();
+        initializeDeck();
+    }
 
-        for (String suit : suits) {
-            for (String rank : ranks) {
-                cards.add(new Card(suit, rank, getValue(rank)));
+    private void initializeDeck() {
+        cards.clear();
+        for (Card.Suit suit : Card.Suit.values()) {
+            for (Card.Rank rank : Card.Rank.values()) {
+                cards.add(new Card(suit, rank));
             }
         }
-        shuffle();
     }
 
     public void shuffle() {
         Collections.shuffle(cards);
     }
 
-    public Card draw() {
+    public Card drawCard() {
         if (cards.isEmpty()) {
-            throw new IllegalStateException("덱에 카드가 없습니다.");
+            initializeDeck();
+            shuffle();
         }
-        return cards.remove(0);
+        return cards.remove(cards.size() - 1);
     }
 
-    private int getValue(String rank) {
-        return switch (rank) {
-            case "A" -> 11;
-            case "J", "Q", "K" -> 10;
-            default -> Integer.parseInt(rank);
-        };
+    public int remainingCards() { return cards.size(); }
+    public boolean isEmpty() { return cards.isEmpty(); }
+    public void reset() {
+        initializeDeck();
+        shuffle();
+    }
+
+    @Override
+    public String toString() {
+        return "덱 남은 카드: " + remainingCards() + "장";
     }
 }
