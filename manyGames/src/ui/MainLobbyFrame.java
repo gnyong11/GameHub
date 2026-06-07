@@ -101,7 +101,7 @@ public class MainLobbyFrame extends JFrame {
 
         omokPanel.add(omokMode, BorderLayout.SOUTH);
         omokMode.add(createGameButton2("PVP", () -> openGame(new Omok(user))));
-        omokMode.add(createGameButton2("AI", () -> JOptionPane.showMessageDialog(this, "AI 모드는 아직 준비 중입니다.")));
+        omokMode.add(createGameButton2("AI", () -> openGame(new Omok(user, true))));
         
         JPanel bottomPanel = new JPanel(new GridLayout(1, 2, 16, 0));
         bottomPanel.setOpaque(false);
@@ -144,7 +144,7 @@ public class MainLobbyFrame extends JFrame {
     }
 
     private String getRecordText() {
-        return "오목 : " + user.getOmokWin() + "승 " + user.getOmokLose() + "패\n\n" +
+        return "오목(AI) : " + user.getOmokWin() + "승 " + user.getOmokLose() + "패\n\n" +
                 "블랙잭 : " + user.getBlackjackWin() + "승 " + user.getBlackjackDraw() + "무 " + user.getBlackjackLose() + "패\n\n" +
                 "반응속도 : " + user.getReactionBestText();
     }

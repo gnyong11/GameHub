@@ -1,1 +1,1 @@
-gnyong,aksdyddl,개미,0,0,1,0,0,592
+gnyong,aksdyddl,개미,0,1,8,2,15,578

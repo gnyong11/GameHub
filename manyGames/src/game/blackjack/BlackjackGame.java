@@ -354,11 +354,24 @@ public class BlackjackGame extends JFrame {
     }
 
     private JLabel makeScoreLabel(String text) {
-        JLabel label = new JLabel(text, SwingConstants.CENTER);
+        JLabel label = new JLabel(text, SwingConstants.CENTER) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                g2.setFont(getFont());
+                g2.setColor(getForeground());
+                FontMetrics fm = g2.getFontMetrics();
+                String t = getText();
+                int x = (getWidth() - fm.stringWidth(t)) / 2;
+                int y = (getHeight() + fm.getAscent() - fm.getDescent()) / 2;
+                g2.drawString(t, x, y);
+                g2.dispose();
+            }
+        };
         label.setFont(new Font("SansSerif", Font.BOLD, 15));
         label.setForeground(TEXT_WHITE);
-        label.setOpaque(true);
-        label.setBackground(new Color(0, 0, 0, 120));
+        label.setOpaque(false);
         label.setBorder(BorderFactory.createEmptyBorder(3, 14, 3, 14));
         return label;
     }
