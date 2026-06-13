@@ -1,6 +1,6 @@
 package ui;
 
-import game.blackjack.BlackjackGame;
+import game.blackjack.BlackjackUI;
 import game.omok.Omok;
 import game.reaction.ReactionGame;
 import user.User;
@@ -105,7 +105,7 @@ public class MainLobbyFrame extends JFrame {
         
         JPanel bottomPanel = new JPanel(new GridLayout(1, 2, 16, 0));
         bottomPanel.setOpaque(false);
-        bottomPanel.add(createGameButton("블랙잭", "Blackjack", "카드 덱, 딜러 대결", () -> openGame(new BlackjackGame(user))));
+        bottomPanel.add(createGameButton("블랙잭", "Blackjack", "카드 덱, 딜러 대결", () -> openGame(new BlackjackUI(user))));
         bottomPanel.add(createGameButton("반응속도 테스트", "Reaction Test", "클릭 시간 측정", () -> openGame(new ReactionGame(user))));
         
         panel.add(omokPanel);
